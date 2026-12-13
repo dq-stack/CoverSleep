@@ -283,7 +283,7 @@ SLEEP_PID=$!
 
 lipc-wait-event \
     -m com.lab126.powerd \
-    outOfScreenSaver >&3 2>>"$LISTENER_LOG" &
+    outOfScreenSaver,goingToPasswdDlg >&3 2>>"$LISTENER_LOG" &
 WAKE_PID=$!
 
 #
@@ -349,6 +349,21 @@ while read -r LINE <&3; do
             fi
 
             ;;
+
+
+        *goingToPasswdDlg*)
+
+          if [ -f "$SHIELD_PIDFILE" ]; then
+            SPID="$(cat "$SHIELD_PIDFILE" 2>/dev/null)"
+
+            if ! kill -USR1 "$SPID" 2>>"$LOG"; then
+              log "ERROR: could not notify shield of PIN entry"
+            fi
+          fi
+
+          log "PIN dialog requested; keeping screensaver behind dialog"
+
+          ;;
 
 
         *outOfScreenSaver*)
